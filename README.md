@@ -1,8 +1,8 @@
 # IPS-Rollo-Einzel
 
-Symcon-Modul „Rollocontroller“ für Rollos mit KNX. Vorbild ist der Home-Assistant-Blueprint „Rollo | Controller | Einzel“. Eine Instanz steuert ein Rollo. Hier stehen alle Daten des Rollos: Sperre, Lüftungsposition, Verschattungsposition, Himmelsrichtung und die Automatik (Morgens öffnen und Abends schließen zu Zeitpunkten, die die Wohnung vorgibt, Verschattung nach Sonnenstand). Dazu optional eigene Taster und LEDs, die nur dieses Rollo bedienen.
+Symcon-Modul „Rollocontroller“ für Rollos mit KNX. Eine Instanz steuert ein Rollo. Hier stehen alle Daten des Rollos: Sperre, Lüftungsposition, Verschattungsposition, Himmelsrichtung und die Automatik (Morgens öffnen und Abends schließen zu Zeitpunkten, die die Wohnung vorgibt, Verschattung nach Sonnenstand). Dazu optional eigene Taster und LEDs, die nur dieses Rollo bedienen.
 
-Positionen sind überall Prozent geschlossen wie am Aktor und in Symcon: 0 = ganz offen, 100 = zu. Der Blueprint rechnet umgekehrt (Prozent offen), aus 20 dort wird hier 80.
+Positionen sind überall Prozent geschlossen wie am Aktor und in Symcon: 0 = ganz offen, 100 = zu.
 
 ## Variablen der Wohnung
 
@@ -95,7 +95,7 @@ Nach dem Start gelten die beiden Zeitpunkte sofort. Nach 30 Sekunden liest das M
 
 ## Skripte und Gruppen
 
-`ROLLOCONTROLLER_Befehl(ID, Befehl, Quelle)` mit den Befehlen `auf`, `ab`, `stopp` und `lueften`. Das Rollo führt den Befehl mit seiner Sperre und seiner Lüftungsposition aus, die Quelle steht im Grund. Das entspricht dem Ereignis `rollo_befehl` des Blueprints, über das Rollo-Gruppen ihre Rollos steuern.
+`ROLLOCONTROLLER_Befehl(ID, Befehl, Quelle)` mit den Befehlen `auf`, `ab`, `stopp` und `lueften`. Das Rollo führt den Befehl mit seiner Sperre und seiner Lüftungsposition aus, die Quelle steht im Grund. Darüber können Rollo-Gruppen ihre Rollos steuern.
 
 ## Voraussetzung
 

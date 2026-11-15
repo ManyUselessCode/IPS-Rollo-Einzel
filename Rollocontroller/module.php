@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Eine Instanz steuert ein Rollo, nach dem Home-Assistant-Blueprint "Rollo | Controller | Einzel".
+ * Eine Instanz steuert ein Rollo.
  * Hier stehen alle Daten des Rollos: Sperre, Lüftungsposition, Verschattungsposition,
  * Himmelsrichtung und die Automatik (Morgens öffnen, Abends schließen, Verschattung nach
  * Sonnenstand). Dazu optional eigene Taster und LEDs, die nur dieses Rollo bedienen.
@@ -265,7 +265,7 @@ class Rollocontroller extends IPSModule
 
     /**
      * Befehl aus einem Skript oder von einer Rollo-Gruppe: auf, ab, stopp oder lueften.
-     * Entspricht dem Ereignis rollo_befehl des Blueprints. Das Rollo führt den Befehl mit
+     * Das Rollo führt den Befehl mit
      * seiner Sperre und seiner Lüftungsposition aus, $Quelle steht im Grund.
      */
     public function Befehl(string $Befehl, string $Quelle): void
@@ -469,7 +469,7 @@ class Rollocontroller extends IPSModule
     }
 
     /**
-     * Nach dem Start und nach dem Übernehmen der Einstellungen, wie im Blueprint: Zustand und
+     * Nach dem Start und nach dem Übernehmen der Einstellungen: Zustand und
      * LEDs zeigen, Verschattung sofort prüfen, den Timer auf Rauf heute und Runter heute stellen.
      */
     private function Starten(): void
