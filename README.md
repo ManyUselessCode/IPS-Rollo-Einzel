@@ -1,6 +1,10 @@
 # IPS-Rollo-Einzel
 
-Symcon-Modul „Rollocontroller“ für Rollos mit KNX. Eine Instanz steuert ein Rollo. Hier stehen alle Daten des Rollos: Sperre, Lüftungsposition, Verschattungsposition, Himmelsrichtung und die Automatik (Morgens öffnen und Abends schließen zu Zeitpunkten, die die Wohnung vorgibt, Verschattung nach Sonnenstand). Dazu optional eigene Taster und LEDs, die nur dieses Rollo bedienen.
+Zwei Symcon-Module für Rollos mit KNX: „Rollocontroller“ steuert ein Rollo, „Rollogruppe“ fährt mehrere Rollos mit einer Wippe.
+
+## Rollocontroller
+
+Eine Instanz steuert ein Rollo. Hier stehen alle Daten des Rollos: Sperre, Lüftungsposition, Verschattungsposition, Himmelsrichtung und die Automatik (Morgens öffnen und Abends schließen zu Zeitpunkten, die die Wohnung vorgibt, Verschattung nach Sonnenstand). Dazu optional eigene Taster und LEDs, die nur dieses Rollo bedienen.
 
 Positionen sind überall Prozent geschlossen wie am Aktor und in Symcon: 0 = ganz offen, 100 = zu.
 
@@ -95,7 +99,18 @@ Nach dem Start gelten die beiden Zeitpunkte sofort. Nach 30 Sekunden liest das M
 
 ## Skripte und Gruppen
 
-`ROLLOCONTROLLER_Befehl(ID, Befehl, Quelle)` mit den Befehlen `auf`, `ab`, `stopp` und `lueften`. Das Rollo führt den Befehl mit seiner Sperre und seiner Lüftungsposition aus, die Quelle steht im Grund. Darüber können Rollo-Gruppen ihre Rollos steuern.
+`ROLLOCONTROLLER_Befehl(ID, Befehl, Quelle)` mit den Befehlen `auf`, `ab`, `stopp` und `lueften`. Das Rollo führt den Befehl mit seiner Sperre und seiner Lüftungsposition aus, die Quelle steht im Grund. Darüber steuert auch die Rollogruppe ihre Rollos.
+
+## Rollogruppe
+
+Eine Instanz fährt mehrere Rollocontroller gemeinsam, zum Beispiel mit einer Wippe für den ganzen Raum. Sie bedient sich wie ein einzelnes Rollo:
+
+- **Kurz:** alle Rollos auf oder ab. Fährt schon eines in diese Richtung, halten alle an.
+- **Lang unten:** jedes Rollo fährt in seine eigene Lüftungsposition. **Lang oben:** ohne Funktion.
+- Gesperrte Rollos bleiben stehen.
+- **LEDs:** Grün in der Richtung, in die noch mindestens ein Rollo fährt, Blau, wenn alle stehen. Sie zeigen jede Fahrt, auch die der Automatik. Gesendet wird nur, was sich ändert, nach dem Start und nach dem Übernehmen alles.
+
+Eingestellt werden die Liste der Rollos und die Wippen und LEDs der Taster (MDT und Jung, wie beim Rollocontroller). Wippen und LEDs der Gruppe gehören nicht zusätzlich in die Rollocontroller. „Grund“ (versteckt) nennt den letzten Befehl, zum Beispiel „Ab: Wohnen Wippe 1“.
 
 ## Voraussetzung
 
@@ -109,4 +124,5 @@ Die Tests lassen das Modul gegen einen Nachbau von Symcon mit einem simulierten 
 
 ```bash
 php -d disable_functions=time,microtime tests/test.php
+php -d disable_functions=time,microtime tests/gruppe.php
 ```

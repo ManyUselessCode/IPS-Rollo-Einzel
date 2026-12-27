@@ -1,0 +1,14 @@
+{
+  "id": "{173BECF9-37D1-4D9A-804C-73FB6FEF8302}",
+  "name": "Rollogruppe",
+  "type": 3,
+  "vendor": "",
+  "aliases": [
+    "Rollo-Gruppe",
+    "Rollos gemeinsam"
+  ],
+  "parentRequirements": [],
+  "childRequirements": [],
+  "implemented": [],
+  "prefix": "ROLLOGRUPPE"
+}

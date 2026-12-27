@@ -707,7 +707,7 @@ function RequestAction(int $id, $wert): bool
 function IPS_GetInstanceListByModuleID(string $modul): array
 {
     if ($modul == EIGENES_MODUL) {
-        return array_keys(Sym::$module);
+        return array_keys(array_filter(Sym::$module, fn ($instanz): bool => $instanz instanceof Rollocontroller));
     }
     return array_keys(array_filter(Sym::$instanzen, fn (array $instanz): bool => $instanz['Modul'] == $modul));
 }
@@ -715,7 +715,7 @@ function IPS_GetInstanceListByModuleID(string $modul): array
 function IPS_GetInstance(int $id): array
 {
     if (isset(Sym::$module[$id])) {
-        return ['InstanceID' => $id, 'InstanceStatus' => Sym::$module[$id]->status, 'ModuleInfo' => ['ModuleID' => EIGENES_MODUL]];
+        return ['InstanceID' => $id, 'InstanceStatus' => Sym::$module[$id]->status, 'ModuleInfo' => ['ModuleID' => Sym::$module[$id] instanceof Rollocontroller ? EIGENES_MODUL : 'Rollogruppe']];
     }
     return ['InstanceID' => $id, 'InstanceStatus' => IS_ACTIVE, 'ModuleInfo' => ['ModuleID' => Sym::$instanzen[$id]['Modul']]];
 }

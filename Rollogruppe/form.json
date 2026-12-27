@@ -1,0 +1,303 @@
+{
+  "elements": [
+    {
+      "type": "List",
+      "name": "Rollos",
+      "caption": "Rollos der Gruppe (Rollocontroller)",
+      "rowCount": 10,
+      "add": true,
+      "delete": true,
+      "columns": [
+        {
+          "caption": "Rollo",
+          "name": "InstanceID",
+          "width": "auto",
+          "add": 0,
+          "edit": {
+            "type": "SelectInstance",
+            "validModules": [
+              "{538C45A0-C09E-4F99-9973-D83E1C99C26B}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "caption": "Kurz fährt alle Rollos in die Richtung der Wippe. Fährt schon eines dorthin, halten alle an. Lang unten fährt jedes Rollo in seine Lüftungsposition. Gesperrte Rollos bleiben stehen."
+    },
+    {
+      "type": "ExpansionPanel",
+      "caption": "MDT-Taster (optional)",
+      "items": [
+        {
+          "type": "List",
+          "name": "MdtWippenKurz",
+          "caption": "MDT-Wippen kurz (oben = aus = auf, unten = an = ab)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Name (steht im Grund)",
+              "name": "Name",
+              "width": "40%",
+              "add": "",
+              "edit": {
+                "type": "ValidationTextBox"
+              }
+            },
+            {
+              "caption": "Wippe (Variable)",
+              "name": "VariableID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectVariable"
+              }
+            }
+          ]
+        },
+        {
+          "type": "List",
+          "name": "MdtWippenLang",
+          "caption": "MDT-Wippen lang (unten = an = Lüftungsposition, oben = frei)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Name (steht im Grund)",
+              "name": "Name",
+              "width": "40%",
+              "add": "",
+              "edit": {
+                "type": "ValidationTextBox"
+              }
+            },
+            {
+              "caption": "Wippe (Variable)",
+              "name": "VariableID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectVariable"
+              }
+            }
+          ]
+        },
+        {
+          "type": "List",
+          "name": "MdtLedsAuf",
+          "caption": "MDT-LEDs der Auf-Tasten (Grün, solange ein Rollo auffährt, sonst Blau)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Instanz",
+              "name": "InstanceID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectInstance",
+                "validModules": [
+                  "{EBD0EE8D-DFA5-449F-BBE4-49CFC5F0EEB4}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "List",
+          "name": "MdtLedsAb",
+          "caption": "MDT-LEDs der Ab-Tasten (Grün, solange ein Rollo abfährt, sonst Blau)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Instanz",
+              "name": "InstanceID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectInstance",
+                "validModules": [
+                  "{EBD0EE8D-DFA5-449F-BBE4-49CFC5F0EEB4}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ExpansionPanel",
+      "caption": "Jung-Taster (optional)",
+      "items": [
+        {
+          "type": "List",
+          "name": "JungWippenKurz",
+          "caption": "Jung-Wippen kurz (an = auf, aus = ab)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Name (steht im Grund)",
+              "name": "Name",
+              "width": "40%",
+              "add": "",
+              "edit": {
+                "type": "ValidationTextBox"
+              }
+            },
+            {
+              "caption": "Wippe (Variable)",
+              "name": "VariableID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectVariable"
+              }
+            },
+            {
+              "caption": "Invertiert",
+              "name": "Invertiert",
+              "width": "100px",
+              "add": false,
+              "edit": {
+                "type": "CheckBox"
+              }
+            }
+          ]
+        },
+        {
+          "type": "List",
+          "name": "JungWippenLang",
+          "caption": "Jung-Wippen lang (aus = Lüftungsposition, an = frei)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Name (steht im Grund)",
+              "name": "Name",
+              "width": "40%",
+              "add": "",
+              "edit": {
+                "type": "ValidationTextBox"
+              }
+            },
+            {
+              "caption": "Wippe (Variable)",
+              "name": "VariableID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectVariable"
+              }
+            },
+            {
+              "caption": "Invertiert",
+              "name": "Invertiert",
+              "width": "100px",
+              "add": false,
+              "edit": {
+                "type": "CheckBox"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Label",
+          "caption": "Sendet eine Wippe umgekehrt, Invertiert setzen."
+        },
+        {
+          "type": "List",
+          "name": "JungLedsBlau",
+          "caption": "Jung-LEDs Blau (an, wenn alle Rollos stehen)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Instanz",
+              "name": "InstanceID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectInstance",
+                "validModules": [
+                  "{F3058AB2-AFDC-4479-A053-5F4599DF6F5B}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "List",
+          "name": "JungLedsAufGruen",
+          "caption": "Jung-LEDs Grün der Auf-Seite (an, solange ein Rollo auffährt)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Instanz",
+              "name": "InstanceID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectInstance",
+                "validModules": [
+                  "{F3058AB2-AFDC-4479-A053-5F4599DF6F5B}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "List",
+          "name": "JungLedsAbGruen",
+          "caption": "Jung-LEDs Grün der Ab-Seite (an, solange ein Rollo abfährt)",
+          "rowCount": 2,
+          "add": true,
+          "delete": true,
+          "columns": [
+            {
+              "caption": "Instanz",
+              "name": "InstanceID",
+              "width": "auto",
+              "add": 0,
+              "edit": {
+                "type": "SelectInstance",
+                "validModules": [
+                  "{F3058AB2-AFDC-4479-A053-5F4599DF6F5B}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "status": [
+    {
+      "code": 102,
+      "icon": "active",
+      "caption": "Aktiv"
+    },
+    {
+      "code": 104,
+      "icon": "inactive",
+      "caption": "Keine Rollos gewählt"
+    },
+    {
+      "code": 201,
+      "icon": "error",
+      "caption": "Ungültige Einstellungen, siehe Meldungen"
+    }
+  ]
+}
