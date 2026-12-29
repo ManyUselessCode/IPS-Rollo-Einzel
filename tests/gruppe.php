@@ -103,6 +103,8 @@ foreach ([true, false] as $echo) {
     gleich(array_values(preg_grep('/^Fahren/', Sym::gesendet($ab))), ['Fahren0=an', 'Fahren1=an', 'Fahren2=an'], 'kurz unten: alle ab');
     gleich(Sym::gesendet($ab, $k['Leds']), ['MdtAb=3', 'Blau=aus', 'AbGruen=an'], 'LED Ab Grün, einmal gesendet');
     gleich($g->GetValue('Grund'), 'Ab: JungKurz', 'Grund Ab');
+    $folge = Sym::gesendet($ab);
+    gleich(array_search('AbGruen=an', $folge) < array_search('Fahren1=an', $folge), true, 'LED Grün schon vor dem zweiten Rollo');
     $ab = count(Sym::$telegramme);
     Sym::weiter(25);
     gleich($stand($a), [100, 100, 83], 'zwei fertig, eines fährt noch');
@@ -110,6 +112,9 @@ foreach ([true, false] as $echo) {
     Sym::weiter(6);
     gleich($stand($a), [100, 100, 100], 'alle zu');
     gleich(Sym::gesendet($ab, $k['Leds']), ['MdtAb=4', 'Blau=an', 'AbGruen=aus'], 'das letzte steht: Blau');
+
+    $ab = $druck($k['JungKurz'], false);
+    gleich(Sym::gesendet($ab), array_values(preg_grep('/^JungKurz/', Sym::gesendet($ab))), 'alle schon zu: nichts fährt, LEDs bleiben Blau');
 
     // auf, zweiter Druck stoppt alle, auch wenn eines schon steht
     $druck($k['JungKurz'], true);
@@ -126,7 +131,7 @@ foreach ([true, false] as $echo) {
     Sym::weiter(3);
     $ab = $druck($k['JungKurz'], false);
     gleich(count(preg_grep('/^Fahren.=an/', Sym::gesendet($ab))), 3, 'Gegenrichtung: alle ab');
-    gleich(array_slice(Sym::gesendet($ab, $k['Leds']), -1), ['AbGruen=an'], 'LED Ab Grün');
+    gleich(Sym::gesendet($ab, $k['Leds']), ['MdtAb=3', 'AbGruen=an', 'MdtAuf=4', 'AufGruen=aus'], 'LEDs: neue Richtung mit dem ersten Rollo an, alte mit dem letzten aus');
     Sym::weiter(40);
     gleich($stand($a), [100, 100, 100], 'alle zu');
 

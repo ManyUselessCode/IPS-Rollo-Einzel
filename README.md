@@ -107,7 +107,7 @@ Eine Instanz fährt mehrere Rollocontroller gemeinsam, zum Beispiel mit einer Wi
 - **Kurz:** alle Rollos auf oder ab. Fährt schon eines in diese Richtung, halten alle an.
 - **Lang unten:** jedes Rollo fährt in seine eigene Lüftungsposition. **Lang oben:** ohne Funktion.
 - Gesperrte Rollos bleiben stehen.
-- **LEDs:** Grün in der Richtung, in die noch mindestens ein Rollo fährt, Blau, wenn alle stehen. Sie zeigen jede Fahrt, auch die der Automatik. Gesendet wird nur, was sich ändert, nach dem Start und nach dem Übernehmen alles.
+- **LEDs:** Grün in der Richtung, in die noch mindestens ein Rollo fährt, Blau, wenn alle stehen. Sie zeigen jede Fahrt, auch die der Automatik. Beim Druck wird die LED Grün, sobald das erste Rollo fährt. Gesendet wird nur, was sich ändert, nach dem Start und nach dem Übernehmen alles.
 
 Eingestellt werden die Liste der Rollos und die Wippen und LEDs der Taster (MDT und Jung, wie beim Rollocontroller). Wippen und LEDs der Gruppe gehören nicht zusätzlich in die Rollocontroller. „Grund“ (versteckt) nennt den letzten Befehl, zum Beispiel „Ab: Wohnen Wippe 1“.
 

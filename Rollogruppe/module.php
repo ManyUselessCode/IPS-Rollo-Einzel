@@ -189,6 +189,7 @@ class Rollogruppe extends IPSModule
                 // ein Rollo mit Fehler hält die anderen nicht auf
                 $this->LogMessage('Rollo ' . $rollo['InstanceID'] . ': ' . $e->getMessage(), KL_ERROR);
             }
+            $this->LedsSetzen(); // nach jedem Rollo: Grün, sobald das erste fährt, nicht erst nach dem letzten
         }
     }
 
