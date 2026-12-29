@@ -245,7 +245,7 @@ class Rollocontroller extends IPSModule
                 if (!is_array($auftrag) || !in_array($auftrag['Ident'] ?? '', self::SCHALTER_TASTEN, true)) {
                     throw new Exception('Unbekannter Schalter: ' . $Value);
                 }
-                $this->SchalterSetzen($auftrag['Ident'], (bool) $auftrag['Wert'], (string) $auftrag['Quelle']);
+                $this->SchalterSetzen($auftrag['Ident'], (bool) $auftrag['Wert'], (string) $auftrag['Quelle'], (int) ($auftrag['Taste'] ?? 0));
                 break;
             case 'StartSchritt':
                 $this->StartSchritt();
@@ -523,7 +523,8 @@ class Rollocontroller extends IPSModule
      * Eine Taste aus "Tasten Automatik" oder "Tasten Verschattung" schaltet den Schalter um.
      * Haben mehrere Rollos dieselbe Taste, gleicht sie an: Ist einer ihrer Schalter an, gehen
      * alle aus, sonst alle an. Damit das genau einmal passiert, handelt nur das Rollo mit der
-     * kleinsten ID und setzt die Schalter der anderen mit.
+     * kleinsten ID und setzt die Schalter der anderen mit. Die LEDs der Taste setzt es vorher
+     * und nur einmal, sonst würde jedes Rollo sie der Reihe nach neu senden.
      */
     private function SchalterTasteGedrueckt(int $sender): bool
     {
@@ -543,12 +544,13 @@ class Rollocontroller extends IPSModule
                     $name = 'Taste ' . $sender;
                 }
                 $ziel = !in_array(true, $gruppe, true);
+                $this->SchalterTasteLeds($liste, $sender, array_keys($gruppe), $ziel);
                 foreach (array_keys($gruppe) as $instanz) {
                     if ($instanz != $this->InstanceID) {
-                        IPS_RequestAction($instanz, 'SchalterTaste', json_encode(['Ident' => $ident, 'Wert' => $ziel, 'Quelle' => $name]));
+                        IPS_RequestAction($instanz, 'SchalterTaste', json_encode(['Ident' => $ident, 'Wert' => $ziel, 'Quelle' => $name, 'Taste' => $sender]));
                     }
                 }
-                $this->SchalterSetzen($ident, $ziel, $name);
+                $this->SchalterSetzen($ident, $ziel, $name, $sender);
                 break;
             }
         }
@@ -583,8 +585,9 @@ class Rollocontroller extends IPSModule
 
     /**
      * Setzt den Schalter Automatik oder Verschattung, aus der App oder von einer Taste.
+     * Die LEDs von $taste sind dann schon gesetzt.
      */
-    private function SchalterSetzen(string $ident, bool $an, string $quelle): void
+    private function SchalterSetzen(string $ident, bool $an, string $quelle, int $taste = 0): void
     {
         if (@IPS_GetObjectIDByIdent($ident, $this->InstanceID) === false) {
             return; // ein Rollo ohne Verschattung hat den Schalter nicht
@@ -596,7 +599,7 @@ class Rollocontroller extends IPSModule
                 $this->SonnePruefen();
             }
         }
-        $this->SchalterLedsSetzen($ident);
+        $this->SchalterLedsSetzen($ident, $taste);
     }
 
     /**
@@ -604,7 +607,7 @@ class Rollocontroller extends IPSModule
      * Jung je Farbe eine LED). Teilen sich mehrere
      * Rollos die Taste, ist sie nur Grün, wenn alle ihre Schalter an sind.
      */
-    private function SchalterLedsSetzen(string $nur = ''): void
+    private function SchalterLedsSetzen(string $nur = '', int $ohneTaste = 0): void
     {
         if ($this->GetStatus() != IS_ACTIVE) {
             return;
@@ -614,26 +617,54 @@ class Rollocontroller extends IPSModule
                 continue;
             }
             foreach ($this->Liste($liste) as $taste) {
-                $mdt = $taste['InstanceID'] ?? 0;
-                $gruen = $taste['JungGruenID'] ?? 0;
-                $rot = $taste['JungRotID'] ?? 0;
-                if ($mdt == 0 && $gruen == 0 && $rot == 0) {
+                if ($taste['VariableID'] == $ohneTaste) {
+                    continue;
+                }
+                if (($taste['InstanceID'] ?? 0) == 0 && ($taste['JungGruenID'] ?? 0) == 0 && ($taste['JungRotID'] ?? 0) == 0) {
                     continue;
                 }
                 $gruppe = $this->SchalterGruppe($liste, $taste['VariableID']);
                 if (!isset($gruppe[$this->InstanceID])) {
                     continue;
                 }
-                $an = !in_array(false, $gruppe, true);
-                if ($mdt > 0) {
-                    @KNX_WriteDPT5($mdt, $an ? self::LED_GRUEN : self::LED_ROT);
+                $this->SchalterLedSenden($taste, !in_array(false, $gruppe, true));
+            }
+        }
+    }
+
+    /**
+     * Setzt die LEDs einer Taste, wie sie bei den Rollos $instanzen eingetragen sind, jede nur einmal.
+     */
+    private function SchalterTasteLeds(string $liste, int $taste, array $instanzen, bool $an): void
+    {
+        $fertig = [];
+        foreach ($instanzen as $instanz) {
+            $zeilen = $instanz == $this->InstanceID ? $this->Liste($liste) : (json_decode((string) @IPS_GetProperty($instanz, $liste), true) ?: []);
+            foreach ($zeilen as $zeile) {
+                $leds = [$zeile['InstanceID'] ?? 0, $zeile['JungGruenID'] ?? 0, $zeile['JungRotID'] ?? 0];
+                if (($zeile['VariableID'] ?? 0) == $taste && !in_array($leds, $fertig, true)) {
+                    $fertig[] = $leds;
+                    $this->SchalterLedSenden($zeile, $an);
                 }
-                // Jung: je Farbe eine eigene LED, erst die falsche aus, dann die richtige an
-                foreach ($an ? [[$rot, false], [$gruen, true]] : [[$gruen, false], [$rot, true]] as [$led, $wert]) {
-                    if ($led > 0) {
-                        @KNX_WriteDPT1($led, $wert);
-                    }
-                }
+            }
+        }
+    }
+
+    /**
+     * Sendet die LED einer Schalter-Taste: Grün an, Rot aus.
+     */
+    private function SchalterLedSenden(array $taste, bool $an): void
+    {
+        $mdt = $taste['InstanceID'] ?? 0;
+        $gruen = $taste['JungGruenID'] ?? 0;
+        $rot = $taste['JungRotID'] ?? 0;
+        if ($mdt > 0) {
+            @KNX_WriteDPT5($mdt, $an ? self::LED_GRUEN : self::LED_ROT);
+        }
+        // Jung: je Farbe eine eigene LED, erst die falsche aus, dann die richtige an
+        foreach ($an ? [[$rot, false], [$gruen, true]] : [[$gruen, false], [$rot, true]] as [$led, $wert]) {
+            if ($led > 0) {
+                @KNX_WriteDPT1($led, $wert);
             }
         }
     }

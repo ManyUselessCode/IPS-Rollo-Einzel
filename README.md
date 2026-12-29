@@ -47,7 +47,7 @@ Jede Adresse des Rollos braucht ihre eigene Instanz. Dieselbe Instanz für zwei 
 
 Beide Schalter lassen sich in App und WebFront schalten und zusätzlich mit einer Taste: Jedes Telegramm einer Taste aus „Tasten Automatik“ oder „Tasten Verschattung“ schaltet den Schalter um, im Grund steht dann zum Beispiel „Automatik aus: Taste 11“. Die LED der Taste zeigt immer den Schalter, Grün = an, Rot = aus, auch nach einer Änderung in der App und nach dem Start. Bei Jung-Tastern schaltet das Modul dafür die grüne und die rote LED, Blau fasst es nicht an.
 
-Für eine Taste je Raum trägt man dieselbe Taste und LED bei jedem Rollo des Raums ein. Die Taste gleicht dann an: Ist einer der Schalter an, gehen alle aus, sonst alle an. Die LED ist nur Grün, wenn alle an sind. Ein Rollo ohne Verschattung hat keinen Schalter Verschattung und zählt dort nicht mit.
+Für eine Taste je Raum trägt man dieselbe Taste und LED bei jedem Rollo des Raums ein. Die Taste gleicht dann an: Ist einer der Schalter an, gehen alle aus, sonst alle an. Die LED ist nur Grün, wenn alle an sind. Beim Druck wird sie zuerst und nur einmal gesetzt, danach schalten die Rollos. Ein Rollo ohne Verschattung hat keinen Schalter Verschattung und zählt dort nicht mit.
 
 ## Taster
 

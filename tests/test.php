@@ -1026,6 +1026,21 @@ $ab = count(Sym::$telegramme);
 $m2->RequestAction('Automatik', true);
 Sym::verarbeite();
 gleich($jleds($ab), ['T5 Rot=aus', 'T5 Grün=an'], 'geteilte Taste, beide an: Grün');
+// ein Druck setzt die LED genau einmal, nicht je Rollo, in beide Richtungen
+$ab = count(Sym::$telegramme);
+druecke($j['T5'], true);
+gleich([$jleds($ab), $m->GetValue('Automatik'), $m2->GetValue('Automatik')], [['T5 Grün=aus', 'T5 Rot=an'], false, false], 'geteilte Taste, Druck: beide aus, LED einmal Rot');
+$ab = count(Sym::$telegramme);
+druecke($j['T5'], true);
+gleich([$jleds($ab), $m->GetValue('Automatik'), $m2->GetValue('Automatik')], [['T5 Rot=aus', 'T5 Grün=an'], true, true], 'geteilte Taste, Druck: beide an, LED einmal Grün');
+// die LED ist nur beim zweiten Rollo eingetragen, dazu eine zweite Taste mit eigener LED
+$m->eigenschaften['TastenAutomatik'] = json_encode([['Name' => 'Taste 5', 'VariableID' => Sym::wert($j['T5'])], ['Name' => 'Taste 6', 'VariableID' => Sym::wert($j['T6']), 'JungRotID' => $j['NurRot']]]);
+$m->eigenschaften['TastenVerschattung'] = '[]';
+$m->ApplyChanges();
+Sym::verarbeite();
+$ab = count(Sym::$telegramme);
+druecke($j['T5'], true);
+gleich($jleds($ab), ['T5 Grün=aus', 'T5 Rot=an', 'T6 Rot=an'], 'LED nur beim zweiten Rollo eingetragen: wird trotzdem gesetzt, die LED der anderen Taste zieht nach');
 [$m, $k, $a] = aufbau(['Anpassen' => function (array $e, array $k): array {
     return ['TastenAutomatik' => json_encode([['Name' => 'x', 'VariableID' => Sym::wert($k['TasteAuf']), 'InstanceID' => 0, 'JungGruenID' => 99999, 'JungRotID' => 0]]), 'TastenAufKurz' => '[]'] + $e;
 }]);
