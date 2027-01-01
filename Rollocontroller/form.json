@@ -92,6 +92,11 @@
           "type": "Label",
           "caption": "Fährt zu zum Zeitpunkt in der Variable Runter heute, wenn Automatik der Wohnung an ist, sonst wie Morgens öffnen."
         },
+        { "type": "CheckBox", "name": "AbendsLueften", "caption": "Abends nur bis zur Lüftungsposition" },
+        {
+          "type": "Label",
+          "caption": "Gehört zu Abends schließen: Das Rollo fährt abends in die Lüftungsposition statt ganz zu. Steht es schon tiefer, fährt es bis dorthin hoch."
+        },
         {
           "type": "Label",
           "caption": "Jedes Rollo hat den Schalter Automatik. Mit ihm legt man je Rollo fest, ob es automatisch fährt: Aus heißt, das Rollo folgt den beiden Zeitpunkten nicht. Taster, Lüften, Verschattung und Sperre sind nicht betroffen."

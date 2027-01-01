@@ -95,6 +95,7 @@ class Rollocontroller extends IPSModule
         $this->RegisterPropertyFloat('Himmelsrichtung', 180.0);
         $this->RegisterPropertyBoolean('MorgensOeffnen', false);
         $this->RegisterPropertyBoolean('AbendsSchliessen', false);
+        $this->RegisterPropertyBoolean('AbendsLueften', false);
         $this->RegisterPropertyBoolean('Verschattung', false);
         $this->RegisterPropertyInteger('Verschattungsposition', 80);
         foreach (array_merge(self::TASTER_LISTEN, self::LED_LISTEN, array_keys(self::SCHALTER_TASTEN)) as $liste) {
@@ -1157,7 +1158,13 @@ class Rollocontroller extends IPSModule
             return;
         }
         $position = $this->Position();
-        if ($position === null || $position < self::ZU) {
+        if ($this->ReadPropertyBoolean('AbendsLueften')) {
+            // nie ganz zu: immer in die Lüftungsposition, auch wenn das Rollo schon tiefer steht
+            $ziel = $this->ReadPropertyInteger('Lueftungsposition');
+            if ($position === null || abs($position - $ziel) > self::TOLERANZ) {
+                $this->PositionAnfahren($ziel, 'Lüften: Abends');
+            }
+        } elseif ($position === null || $position < self::ZU) {
             $this->Fahren(self::ZU, 'Ab: Abends');
         }
     }

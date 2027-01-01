@@ -688,6 +688,19 @@ wohnung($k, 'Oeffnungswinkel', 70);
 Sym::lauf(zeit('2026-11-10 12:00:00'));
 gleich(fahrten($k), ['Tue 08:00:00 auf'], 'jeder Zeitpunkt gilt einmal, auch nach Übernehmen und Neustart');
 
+titel('Abends nur bis zur Lüftungsposition');
+foreach ([[0, 73, 'von offen'], [100, 73, 'von ganz zu hoch'], [74, 74, 'steht schon dort']] as [$start, $ende, $text]) {
+    [$m, $k, $a] = aufbau(['Zeit' => '2026-11-10 12:00:00', 'Start' => $start, 'Wohnung' => true, 'Werte' => $tag,
+        'Eigenschaften' => ['AbendsLueften' => true, 'Lueftungsposition' => 73] + $automatik]);
+    $vorher = $m->GetValue('Grund');
+    Sym::lauf(zeit('2026-11-10 23:00:00'));
+    gleich([(int) round($a->position), $m->GetValue('Grund')], [$ende, $start == $ende ? $vorher : 'Lüften: Abends'], 'Abends ' . $text);
+}
+[$m, $k, $a] = aufbau(['Zeit' => '2026-11-10 12:00:00', 'Start' => 0, 'Wohnung' => true, 'Werte' => $tag,
+    'Eigenschaften' => ['AbendsSchliessen' => false, 'AbendsLueften' => true] + $automatik]);
+Sym::lauf(zeit('2026-11-10 23:00:00'));
+gleich((int) round($a->position), 0, 'ohne Abends schließen fährt es abends nicht');
+
 titel('Je Rollo: Schalter Automatik, Sperre');
 foreach ([
     ['Schalter Automatik des Rollos aus', fn ($m, $k) => $m->RequestAction('Automatik', false), 'Morgens nicht geöffnet: Automatik ist aus', 'Abends nicht geschlossen: Automatik ist aus'],

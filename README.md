@@ -29,7 +29,7 @@ Die Schaltfläche „Fehlende Variablen der Wohnung anlegen“ im Formular oder 
 
 - **Ordner mit den Variablen der Wohnung.**
 - **Rollo:** Auf/Ab fahren (KNX DPT 1.008), Stopp (DPT 1), Position Höhe anfahren (DPT 5.001), Status Höhe (Variable, DPT 5.001), Sperren (DPT 1), Fahrzeit (Vorgabe 30 Sekunden), Lüftungsposition (Vorgabe 80), Himmelsrichtung (0 = Nord, 90 = Ost, 180 = Süd, 270 = West).
-- **Automatik:** Morgens öffnen, Abends schließen, Verschattung, Verschattungsposition (Vorgabe 80), dazu „Tasten Automatik“ und „Tasten Verschattung“: je Zeile eine Taste (Variable „Kurz“) und optional ihre LED: bei MDT die „LED Farbe“, bei Jung „LED Grün“ und „LED Rot“.
+- **Automatik:** Morgens öffnen, Abends schließen, Abends nur bis zur Lüftungsposition (Vorgabe aus), Verschattung, Verschattungsposition (Vorgabe 80), dazu „Tasten Automatik“ und „Tasten Verschattung“: je Zeile eine Taste (Variable „Kurz“) und optional ihre LED: bei MDT die „LED Farbe“, bei Jung „LED Grün“ und „LED Rot“.
 - **MDT-Taster:** Wippen kurz und lang, LEDs der Auf-Tasten und der Ab-Tasten.
 - **Jung-Taster:** Wippen kurz und lang (je mit „Invertiert“), LEDs Blau, Grün auf der Auf-Seite, Grün auf der Ab-Seite.
 - **Einzeltasten:** Auf kurz, Ab kurz, Ab lang.
@@ -71,7 +71,7 @@ Gesperrt wird ein Rollo, indem „Sperren“ gesetzt wird, aus der App über die
 ## Morgens öffnen und Abends schließen
 
 - **Morgens öffnen:** Das Rollo fährt zum Zeitpunkt in „Rauf heute“ ganz auf. Scheint die Sonne dann schon aufs Fenster, fährt es direkt in die Verschattungsposition.
-- **Abends schließen:** Das Rollo fährt zum Zeitpunkt in „Runter heute“ zu.
+- **Abends schließen:** Das Rollo fährt zum Zeitpunkt in „Runter heute“ zu. Mit „Abends nur bis zur Lüftungsposition“ fährt es stattdessen in seine Lüftungsposition, auch von weiter unten.
 - Ändert sich ein Zeitpunkt, stellen sich alle Rollos sofort um.
 - **Es wird nie nachgeholt.** Gefahren wird nur in dem Moment, in dem der Zeitpunkt erreicht ist. Ein Zeitpunkt, der beim Schreiben oder nach einem Neustart schon vorbei ist, bleibt ohne Wirkung, ebenso einer von gestern.
 - Jeder Zeitpunkt gilt einmal.
