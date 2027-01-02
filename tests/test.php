@@ -569,9 +569,27 @@ gleich([$m->GetValue('Fahrt'), $m->status], [STEHT, IS_ACTIVE], 'nach dem Start 
 gleich(Sym::gesendet($ab, $k['Leds']), [], 'die LEDs kommen erst nach der Wartezeit');
 Sym::weiter(13.5);
 gleich($m->GetValue('Position'), 100, 'die Meldung am Ende der Fahrt kommt an');
-Sym::weiter(30);
-gleich(Sym::gesendet($ab, $k['Leds']), ['LedAuf=4', 'LedAb=4', 'JungBlau=an', 'JungAuf=aus', 'JungAb=aus'], 'nach 35 s alle LEDs neu');
+Sym::weiter(280);
+gleich(Sym::gesendet($ab, $k['Leds']), [], 'ohne Anstoß fünf Minuten nichts');
+Sym::weiter(75);
+gleich(Sym::gesendet($ab, $k['Leds']), ['LedAuf=4', 'LedAb=4', 'JungBlau=an', 'JungAuf=aus', 'JungAb=aus'], 'nach spätestens 6 Minuten und 5 s alle LEDs neu');
 gleich($m->timer['Start']['Faellig'], null, 'der Start-Timer ist aus');
+
+[$m, $k, $a] = aufbau();
+$m->puffer = [];
+$gelesen = 0;
+Sym::$lesbar[$k['Status']] = function () use (&$gelesen): void { $gelesen++; };
+$ab = count(Sym::$telegramme);
+$m->RequestAction('Startzustand', 0);
+gleich(Sym::gesendet($ab, $k['Leds']), [], 'Anstoß ohne Neustart: keine Wirkung');
+$m->MessageSink(0, 0, IPS_KERNELMESSAGE, [KR_READY]);
+Sym::weiter(60);
+$m->RequestAction('Startzustand', 0);
+Sym::verarbeite();
+gleich([count(Sym::gesendet($ab, $k['Leds'])), $gelesen, $m->timer['Start']['Faellig']], [5, 0, null], 'Anstoß nach dem Start: LEDs sofort, ohne zu lesen, Timer aus');
+$m->RequestAction('Startzustand', 0);
+Sym::weiter(400);
+gleich([count(Sym::gesendet($ab, $k['Leds'])), $gelesen], [5, 0], 'der Anstoß wirkt nur einmal, der eigene Start entfällt');
 
 [$m, $k, $a] = aufbau();
 $a->position = 60.0;
@@ -938,7 +956,7 @@ Sym::verarbeite();
 gleich([$m->GetValue('Automatik'), $m->GetValue('Grund'), $leds($ab)], [false, 'Automatik aus: App', ['T11 LED=2']], 'aus der App: LED zieht nach');
 $ab = count(Sym::$telegramme);
 $m->MessageSink(0, 0, IPS_KERNELMESSAGE, [KR_READY]);
-Sym::weiter(60);
+Sym::weiter(370);
 gleich($leds($ab), ['T11 LED=2', 'T12 LED=2'], 'nach dem Start zeigen die LEDs den Stand der Schalter');
 
 titel('Eine Taste für zwei Rollos: angleichen');
@@ -1025,7 +1043,7 @@ Sym::verarbeite();
 gleich($jleds($ab), ['T5 Grün=aus', 'T5 Rot=an'], 'aus der App: Jung-LEDs ziehen nach');
 $ab = count(Sym::$telegramme);
 $m->MessageSink(0, 0, IPS_KERNELMESSAGE, [KR_READY]);
-Sym::weiter(60);
+Sym::weiter(370);
 gleich($jleds($ab), ['T5 Grün=aus', 'T5 Rot=an', 'T6 Rot=an'], 'nach dem Start zeigen die Jung-LEDs den Stand der Schalter');
 // geteilte Taste: Grün nur, wenn alle an sind
 $m2 = zweites(['TastenAutomatik' => $m->eigenschaften['TastenAutomatik']]);

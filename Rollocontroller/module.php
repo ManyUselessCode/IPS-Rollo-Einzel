@@ -49,7 +49,8 @@ class Rollocontroller extends IPSModule
     private const STATUS_FEHLER = 201;
     private const STATUS_KEINE_EINSTELLUNGEN = 202;
     private const BEFEHL_SPERRE_S = 5;      // so lange zählt ein Telegramm mit dem Wert des eigenen Befehls als eigenes
-    private const START_WARTEN_MS = 30000;  // Gateway und Bus nach dem Start abwarten
+    private const START_WARTEN_MS = 300000; // so lange wartet das Modul nach dem Start auf den Anstoß von außen
+    private const START_STREUUNG_MS = 60000; // ohne Anstoß: zufällig verteilt, damit nicht alle Instanzen zugleich starten
     private const ANTWORT_WARTEN_MS = 5000; // Zeit für die Antwort auf die Leseanfrage
     private const TOLERANZ = 2;             // Prozentpunkte, in denen eine Position als erreicht gilt
     private const FAHRT_WARTEN = 2;         // so viele Fahrzeiten wartet das Modul auf die Meldung des Aktors
@@ -164,7 +165,7 @@ class Rollocontroller extends IPSModule
             if ($Data[0] == KR_READY) {
                 $this->Einrichten(true);
                 $this->SetBuffer('StartSchritt', 'Lesen');
-                $this->SetTimerInterval('Start', self::START_WARTEN_MS);
+                $this->SetTimerInterval('Start', self::START_WARTEN_MS + random_int(0, self::START_STREUUNG_MS));
             }
             return;
         }
@@ -247,6 +248,9 @@ class Rollocontroller extends IPSModule
                     throw new Exception('Unbekannter Schalter: ' . $Value);
                 }
                 $this->SchalterSetzen($auftrag['Ident'], (bool) $auftrag['Wert'], (string) $auftrag['Quelle'], (int) ($auftrag['Taste'] ?? 0));
+                break;
+            case 'Startzustand':
+                $this->Startzustand();
                 break;
             case 'StartSchritt':
                 $this->StartSchritt();
@@ -490,6 +494,18 @@ class Rollocontroller extends IPSModule
             }
         }
         $this->AutomatikPruefen();
+    }
+
+    /**
+     * Anstoß von außen nach dem Start, wenn die Zustände schon vom Bus gelesen sind: gleich prüfen,
+     * ohne selbst zu lesen. Wirkt einmal je Start, sonst bleibt er ohne Folgen.
+     */
+    private function Startzustand(): void
+    {
+        if ($this->GetBuffer('StartSchritt') != '') {
+            $this->SetBuffer('StartSchritt', 'Pruefen');
+            $this->StartSchritt();
+        }
     }
 
     private function StartSchritt(): void

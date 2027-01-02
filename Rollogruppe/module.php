@@ -21,7 +21,7 @@ class Rollogruppe extends IPSModule
     private const BEFEHL_NAME = ['auf' => 'Auf', 'ab' => 'Ab', 'stopp' => 'Stopp', 'lueften' => 'Lüften'];
 
     private const STATUS_FEHLER = 201;
-    private const START_WARTEN_MS = 35000; // Gateway und Bus nach dem Start abwarten
+    private const START_WARTEN_MS = 375000; // nach dem Start: Anstoß von außen abwarten, sonst nach den Instanzen der Gruppe
 
     private const TASTER_LISTEN = ['MdtWippenKurz', 'MdtWippenLang', 'JungWippenKurz', 'JungWippenLang'];
     private const LED_LISTEN = ['MdtLedsAuf', 'MdtLedsAb', 'JungLedsBlau', 'JungLedsAufGruen', 'JungLedsAbGruen'];
@@ -62,6 +62,7 @@ class Rollogruppe extends IPSModule
         if ($Message == IPS_KERNELMESSAGE) {
             if ($Data[0] == KR_READY) {
                 $this->Einrichten();
+                $this->SetBuffer('StartOffen', '1');
                 $this->SetTimerInterval('Start', self::START_WARTEN_MS);
             }
             return;
@@ -81,10 +82,14 @@ class Rollogruppe extends IPSModule
 
     public function RequestAction($Ident, $Value)
     {
-        if ($Ident != 'StartSchritt') {
+        if ($Ident != 'StartSchritt' && $Ident != 'Startzustand') {
             throw new Exception('Unbekannter Ident: ' . $Ident);
         }
+        if ($Ident == 'Startzustand' && $this->GetBuffer('StartOffen') != '1') {
+            return; // der Anstoß von außen wirkt einmal je Start
+        }
         $this->SetTimerInterval('Start', 0);
+        $this->SetBuffer('StartOffen', '');
         $this->LedsSetzen(true);
     }
 

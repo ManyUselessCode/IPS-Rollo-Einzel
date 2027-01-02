@@ -94,7 +94,7 @@ Die Position kommt aus der Status-Variable. Ein eigenes Telegramm liefert Symcon
 
 ## Start
 
-Nach dem Start gelten die beiden Zeitpunkte sofort. Nach 30 Sekunden liest das Modul die Position vom Bus, setzt die LEDs und prüft die Verschattung. Dasselbe passiert nach dem Übernehmen der Einstellungen, bei Sonne auf dem Fenster kann das Rollo dabei sofort in die Verschattungsposition fahren.
+Nach dem Start gelten die beiden Zeitpunkte sofort. Danach wartet das Modul auf den Anstoß `IPS_RequestAction(ID, "Startzustand", 0)` aus einem Skript, das vorher die Position gelesen hat. Kommt er nicht, liest es sie nach 5 bis 6 Minuten selbst. Dann setzt es die LEDs und prüft die Verschattung. Auch die Rollogruppe wartet auf diesen Anstoß. Dasselbe passiert nach dem Übernehmen der Einstellungen, bei Sonne auf dem Fenster kann das Rollo dabei sofort in die Verschattungsposition fahren.
 
 ## Skripte und Gruppen
 

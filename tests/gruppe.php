@@ -183,12 +183,19 @@ $kaputt = 0;
 [$g, $k] = aufbau();
 $ab = count(Sym::$telegramme);
 $g->MessageSink(0, 0, IPS_KERNELMESSAGE, [KR_READY]);
-Sym::weiter(30);
+Sym::weiter(370);
 gleich(Sym::gesendet($ab, $k['Leds']), [], 'nach dem Start erst warten');
 Sym::weiter(10);
 gleich(count(Sym::gesendet($ab, $k['Leds'])), 5, 'dann alle LEDs setzen');
 Sym::weiter(100);
 gleich(count(Sym::gesendet($ab, $k['Leds'])), 5, 'nur einmal');
+$g->MessageSink(0, 0, IPS_KERNELMESSAGE, [KR_READY]);
+$g->RequestAction('Startzustand', 0);
+Sym::verarbeite();
+gleich(count(Sym::gesendet($ab, $k['Leds'])), 10, 'Anstoß von außen: sofort alle LEDs');
+$g->RequestAction('Startzustand', 0);
+Sym::weiter(400);
+gleich(count(Sym::gesendet($ab, $k['Leds'])), 10, 'der Anstoß wirkt nur einmal');
 
 // Einstellungen
 [$g] = aufbau(['Rollos' => '[]']);
